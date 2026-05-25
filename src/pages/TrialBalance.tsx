@@ -9,9 +9,9 @@ const typeColor: Record<string,string> = { asset:'bg-blue-50',liability:'bg-red-
 
 const downloadCSV = (rows: object[], filename: string) => {
   if (!rows.length) return
-  const headers = Object.keys(rows[0])
-  const csv = [headers.join(','), ...rows.map(r => headers.map(h => '\"' + String((r as any)[h] ?? '').replace(/'\"/g', '\"\"') + '\"').join(','))].join('
-')
+  const headers = Object.keys(rows[0] as object)
+  const escVal = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+  const csv = [headers.join(','), ...rows.map(r => headers.map(h => escVal((r as any)[h])).join(','))].join('\n')
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click()
